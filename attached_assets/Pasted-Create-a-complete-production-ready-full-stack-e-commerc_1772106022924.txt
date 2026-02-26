@@ -1,0 +1,73 @@
+Create a complete, production-ready full-stack e-commerce website for "Optical care," an opticals store located at Malakpet, Hyderabad, Telangana 50. Use React with Vite and Tailwind CSS for the frontend, Node.js/Express for the backend, PostgreSQL for the database, and include deployment instructions for Render.com or Railway.app (with free tier support). Make it fully responsive, mobile-first, with a clean, professional design using blues/greens for an eye-care theme. Ensure fast loading, SEO-optimized (meta tags, alt images), and accessible (ARIA labels).
+
+Key Pages/Features (use React Router for navigation):
+
+Home Page: Hero banner with store photo/tagline ("Premium Eyewear at Affordable Prices | Malakpet's Trusted Opticals"). Featured products carousel, "Why Choose Us" section (free eye checkup, 1-year warranty, same-day service), testimonials slider, quick links to Shop/Contact/Locate.
+
+Shop Page: Product grid with filters (by brand, type: sunglasses/frames/lenses, price). Each product card shows image, name, price, "Add to Cart" button. Pagination and search bar.
+
+Product Detail Page: Full product info, zoomable image, price, description, size/color variants, "Add to Cart" and "Buy Now" buttons.
+
+Cart Page: View items, update quantity, calculate total (incl. tax/shipping estimate), checkout button (simulate order with form: name, phone, address – email confirmation via Nodemailer).
+
+Admin Dashboard (password-protected at /admin, default creds: admin/opticals2026):
+
+Dashboard overview (total products, orders).
+
+Products CRUD: Upload/delete/edit products (image upload to /public/uploads, fields: name, description, price, cost/price for profit tracking, image, stock, category).
+
+Orders list (view recent carts/orders).
+
+Use simple JWT auth or session-based login.
+
+Contact Page: Form for inquiries (name, phone, email, message) that sends email via Nodemailer and auto-opens WhatsApp chat (WhatsApp Business API integration: use wa.me/91XXXXXXXXXX?text=Hi... with pre-filled message from form). Include store details, hours (10AM-9PM), phone (+91-XXXXXXX).
+
+Locate Us Page: Embedded Google Maps iframe centered on store (lat: 17.3610, lng: 78.5210), directions button, nearby landmarks (Malakpet Metro, Reliance Fresh). Add store photos and WhatsApp quick-link.
+
+Real Sample Data (pre-populate PostgreSQL DB with 15 opticals products from Malakpet stores/brands – use these exact details for authenticity):
+
+Lenskart Air Mini Frames: ₹1,499 (cost ₹900), black/gold.
+
+Titan Eye+ Slim Sunglasses: ₹2,200 (cost ₹1,400), UV400 lenses.
+
+Ray-Ban Wayfarer RB2140: ₹8,500 (cost ₹5,500), classic black.
+
+Fastrack Trendy Frames: ₹1,200 (cost ₹700), matte finish.
+
+John Jacobs Boss Glasses: ₹3,999 (cost ₹2,500), anti-glare.
+
+Vogue VO4080 Sunglasses: ₹4,500 (cost ₹2,800), cat-eye.
+
+Oakley Holbrook: ₹9,999 (cost ₹6,500), polarized.
+
+IDEE Blue Light Glasses: ₹899 (cost ₹500), office use.
+
+GKB Opticals Power Glasses: ₹1,800 (cost ₹1,100), single vision.
+
+Bausch + Lomb Contact Lenses (30-pack): ₹1,200 (cost ₹800).
+
+Essilor Varilux Lenses: ₹5,500 (cost ₹3,500), progressive.
+
+Crizac Metal Frames: ₹2,499 (cost ₹1,600), lightweight.
+
+Polo Ralph Lauren Aviators: ₹6,000 (cost ₹3,800).
+
+Ray-Ban Erika RB4171: ₹7,200 (cost ₹4,600), round frame.
+
+Local Malakpet Special: Custom Acetate Frames: ₹950 (cost ₹550).
+
+Tech Stack & Implementation Details:
+
+Backend: Node.js/Express server on port 5000. Routes: /api/products (GET/POST/PUT/DELETE), /api/cart, /api/orders, /api/admin. Use Prisma ORM for PostgreSQL. Multer for image uploads. Nodemailer for emails/contact. CORS enabled. Env vars: DATABASE_URL, JWT_SECRET, EMAIL_PASS, WHATSAPP_NUMBER=91XXXXXXXXXX.
+
+Frontend: Vite + React + Tailwind + React Router + Axios for API calls. Use React Context for cart state. Framer Motion for animations. Heroicons for icons.
+
+Database: PostgreSQL schema: Products (id, name, desc, price, cost, image, category, stock), Orders (id, items JSON, customerDetails JSON, total, status), Users (for admin).
+
+Integrations: WhatsApp: Button/link with wa.me. Google Maps embed. Free icons from Heroicons/Lucide.
+
+Security: Sanitize inputs, rate-limit admin, HTTPS redirect.
+
+Deployment: Provide docker-compose.yml, Render/Railway deploy guide (backend+DB on Railway, frontend on Render static), .env.example, and seed script to insert sample data.
+
+ generate working app with the real data pre-loaded. Ensure it's customer-friendly with smooth UX, loading spinners, and error handling for a premium experience.
