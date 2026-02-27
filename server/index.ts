@@ -2,9 +2,28 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import session from "express-session";
+import MemoryStore from "memorystore";
 
 const app = express();
 const httpServer = createServer(app);
+
+const SessionStore = MemoryStore(session);
+app.set("trust proxy", 1);
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'opticals_secret_key',
+    resave: false,
+    saveUninitialized: false,
+    store: new SessionStore({
+      checkPeriod: 86400000
+    }),
+    cookie: {
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 86400000
+    }
+  })
+);
 
 declare module "http" {
   interface IncomingMessage {

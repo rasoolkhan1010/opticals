@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAdminCheck, useAdminLogout } from "@/hooks/use-admin";
 import { useProducts, useCreateProduct, useUpdateProduct, useDeleteProduct } from "@/hooks/use-products";
 import { useOrders } from "@/hooks/use-orders";
@@ -47,10 +47,14 @@ export default function AdminDashboard() {
     resolver: zodResolver(productSchema)
   });
 
-  if (authLoading) return <div className="h-screen flex items-center justify-center">Loading...</div>;
-  if (!auth?.authenticated) {
-    setLocation("/admin/login");
-    return null;
+  useEffect(() => {
+    if (!authLoading && !auth?.authenticated) {
+      setLocation("/admin/login");
+    }
+  }, [authLoading, auth, setLocation]);
+
+  if (authLoading || !auth?.authenticated) {
+    return <div className="h-screen flex items-center justify-center">Loading...</div>;
   }
 
   const handleLogout = async () => {
