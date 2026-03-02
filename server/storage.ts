@@ -1,9 +1,10 @@
 import { db } from "./db";
 import {
-  products, orders, messages,
+  products, orders, messages, siteSettings,
   type Product, type InsertProduct,
   type Order, type InsertOrder,
-  type Message, type InsertMessage
+  type Message, type InsertMessage,
+  type SiteSettings, type InsertSiteSettings
 } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
@@ -22,6 +23,10 @@ export interface IStorage {
   // Messages
   getMessages(): Promise<Message[]>;
   createMessage(msg: InsertMessage): Promise<Message>;
+
+  // Site Settings
+  getSiteSettings(): Promise<SiteSettings>;
+  updateSiteSettings(settings: Partial<InsertSiteSettings>): Promise<SiteSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -67,6 +72,24 @@ export class DatabaseStorage implements IStorage {
   async createMessage(msg: InsertMessage): Promise<Message> {
     const [newMsg] = await db.insert(messages).values(msg).returning();
     return newMsg;
+  }
+
+  async getSiteSettings(): Promise<SiteSettings> {
+    const [settings] = await db.select().from(siteSettings);
+    if (!settings) {
+      const [newSettings] = await db.insert(siteSettings).values({}).returning();
+      return newSettings;
+    }
+    return settings;
+  }
+
+  async updateSiteSettings(updates: Partial<InsertSiteSettings>): Promise<SiteSettings> {
+    const current = await this.getSiteSettings();
+    const [updated] = await db.update(siteSettings)
+      .set(updates)
+      .where(eq(siteSettings.id, current.id))
+      .returning();
+    return updated;
   }
 }
 

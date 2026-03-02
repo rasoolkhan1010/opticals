@@ -13,6 +13,7 @@ import Contact from "@/pages/Contact";
 import LocateUs from "@/pages/LocateUs";
 import AdminLogin from "@/pages/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard";
+import CustomPage from "@/pages/CustomPage";
 
 function Router() {
   return (
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/locate" component={LocateUs} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/custom" component={CustomPage} />
       <Route component={NotFound} />
     </Switch>
   );

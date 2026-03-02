@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { insertProductSchema, products, insertOrderSchema, orders, insertMessageSchema, messages } from "./schema";
+import { insertProductSchema, products, insertOrderSchema, orders, insertMessageSchema, messages, insertSiteSettingsSchema, siteSettings, type SiteSettings } from "./schema";
 
 export const errorSchemas = {
   validation: z.object({
@@ -123,6 +123,23 @@ export const api = {
       path: "/api/admin/check" as const,
       responses: {
         200: z.object({ authenticated: z.boolean() })
+      }
+    }
+  },
+  settings: {
+    get: {
+      method: "GET" as const,
+      path: "/api/settings" as const,
+      responses: {
+        200: z.custom<SiteSettings>(),
+      }
+    },
+    update: {
+      method: "POST" as const,
+      path: "/api/settings" as const,
+      input: insertSiteSettingsSchema.partial(),
+      responses: {
+        200: z.custom<SiteSettings>(),
       }
     }
   }

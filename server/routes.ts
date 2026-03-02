@@ -122,6 +122,27 @@ export async function registerRoutes(
     res.json({ authenticated: !!req.session?.userId });
   });
 
+  app.get(api.settings.get.path, async (req, res) => {
+    const settings = await storage.getSiteSettings();
+    res.json(settings);
+  });
+
+  app.post(api.settings.update.path, async (req, res) => {
+    if (!req.session?.userId) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+    try {
+      const input = api.settings.update.input.parse(req.body);
+      const settings = await storage.updateSiteSettings(input);
+      res.json(settings);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
   return httpServer;
 }
 

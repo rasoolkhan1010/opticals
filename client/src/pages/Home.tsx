@@ -4,10 +4,20 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck, Eye, Sparkles, MapPin } from "lucide-react";
 import { useProducts } from "@/hooks/use-products";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@shared/routes";
 
 export default function Home() {
   const { data: products, isLoading } = useProducts();
   const featuredProducts = products?.slice(0, 4) || [];
+
+  const { data: settings } = useQuery({
+    queryKey: [api.settings.get.path],
+    queryFn: async () => {
+      const res = await fetch(api.settings.get.path);
+      return res.json();
+    }
+  });
 
   return (
     <AppLayout>
@@ -35,13 +45,13 @@ export default function Home() {
               <span>New Summer Collection 2024</span>
             </div>
             <h1 className="text-5xl md:text-7xl font-display font-extrabold text-foreground leading-[1.1] mb-6">
-              See the world in <br/>
+              {settings?.storeName ? `Welcome to ${settings.storeName}` : "See the world in"} <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-cyan-500">
                 perfect clarity.
               </span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-xl leading-relaxed">
-              Premium eyewear at affordable prices. Malakpet's most trusted optical store for prescription glasses, sunglasses, and contact lenses.
+              Premium eyewear at affordable prices. {settings?.storeName || "Malakpet's"} most trusted optical store for prescription glasses, sunglasses, and contact lenses.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link href="/shop">

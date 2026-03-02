@@ -2,13 +2,31 @@ import { Link, useLocation } from "wouter";
 import { useCart } from "@/store/use-cart";
 import { ShoppingCart, Menu, Search, X, Glasses } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@shared/routes";
 
 export function Navbar() {
   const [location] = useLocation();
   const cartCount = useCart((state) => state.cartCount());
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const { data: settings } = useQuery({
+    queryKey: [api.settings.get.path],
+    queryFn: async () => {
+      const res = await fetch(api.settings.get.path);
+      return res.json();
+    }
+  });
+
+  useEffect(() => {
+    if (settings) {
+      document.documentElement.style.setProperty('--primary', settings.primaryColor);
+      document.documentElement.style.setProperty('--secondary', settings.secondaryColor);
+      document.documentElement.style.setProperty('--accent', settings.accentColor);
+    }
+  }, [settings]);
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -28,7 +46,7 @@ export function Navbar() {
             </div>
             <div>
               <span className="font-display font-bold text-2xl tracking-tight text-foreground block leading-none">
-                Optical<span className="text-primary">Care</span>
+                {settings?.storeName.split(' ')[0] || "Optical"}<span className="text-primary">{settings?.storeName.split(' ').slice(1).join(' ') || "Care"}</span>
               </span>
               <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">Malakpet</span>
             </div>

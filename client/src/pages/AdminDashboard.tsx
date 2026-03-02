@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Glasses, LogOut, Plus, Pencil, Trash2, Box, ShoppingBag, MessageSquare } from "lucide-react";
+import { Glasses, LogOut, Plus, Pencil, Trash2, Box, ShoppingBag, MessageSquare, Settings } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -85,12 +85,16 @@ export default function AdminDashboard() {
   };
 
   const onProductSubmit = async (data: ProductForm) => {
-    if (editingId) {
-      await updateProduct.mutateAsync({ id: editingId, ...data });
-    } else {
-      await createProduct.mutateAsync(data);
+    try {
+      if (editingId) {
+        await updateProduct.mutateAsync({ id: editingId, ...data });
+      } else {
+        await createProduct.mutateAsync(data);
+      }
+      setIsProductModalOpen(false);
+    } catch (error) {
+      console.error("Product submission failed:", error);
     }
-    setIsProductModalOpen(false);
   };
 
   return (
@@ -114,6 +118,7 @@ export default function AdminDashboard() {
             <TabsTrigger value="products" className="flex items-center gap-2"><Box className="w-4 h-4"/> Products</TabsTrigger>
             <TabsTrigger value="orders" className="flex items-center gap-2"><ShoppingBag className="w-4 h-4"/> Orders</TabsTrigger>
             <TabsTrigger value="messages" className="flex items-center gap-2"><MessageSquare className="w-4 h-4"/> Messages</TabsTrigger>
+            <TabsTrigger value="settings" className="flex items-center gap-2" onClick={() => setLocation("/custom")}><Settings className="w-4 h-4"/> White Label</TabsTrigger>
           </TabsList>
 
           <TabsContent value="products" className="space-y-6">
