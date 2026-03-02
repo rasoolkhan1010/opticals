@@ -46,7 +46,7 @@ export function Navbar() {
             </div>
             <div>
               <span className="font-display font-bold text-2xl tracking-tight text-foreground block leading-none">
-                {settings?.storeName.split(' ')[0] || "Optical"}<span className="text-primary">{settings?.storeName.split(' ').slice(1).join(' ') || "Care"}</span>
+                {settings?.storeName?.split(' ')[0] || "Optical"}<span className="text-primary">{settings?.storeName?.split(' ').slice(1).join(' ') || "Care"}</span>
               </span>
               <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">Malakpet</span>
             </div>

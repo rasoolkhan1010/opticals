@@ -31,6 +31,13 @@ declare module "http" {
   }
 }
 
+declare module 'express-session' {
+  interface SessionData {
+    userId: number;
+    role: 'admin' | 'master';
+  }
+}
+
 app.use(
   express.json({
     verify: (req, _res, buf) => {

@@ -105,30 +105,44 @@ export async function registerRoutes(
     if (username === 'admin' && password === 'opticals2026') {
       if (req.session) {
         req.session.userId = 1;
+        req.session.role = 'admin';
+      }
+      return res.json({ success: true });
+    }
+    if (username === 'master' && password === 'white_label_2026') {
+      if (req.session) {
+        req.session.userId = 2;
+        req.session.role = 'master';
       }
       return res.json({ success: true });
     }
     return res.status(401).json({ message: 'Invalid credentials' });
   });
 
-  app.post(api.admin.logout.path, async (req, res) => {
-    if (req.session) {
-      req.session.destroy(() => {});
-    }
-    res.json({ success: true });
-  });
-
   app.get(api.admin.check.path, async (req, res) => {
-    res.json({ authenticated: !!req.session?.userId });
+    res.json({ 
+      authenticated: !!req.session?.userId,
+      role: req.session?.role || null
+    });
   });
 
   app.get(api.settings.get.path, async (req, res) => {
-    const settings = await storage.getSiteSettings();
-    res.json(settings);
+    try {
+      const settings = await storage.getSiteSettings();
+      res.json(settings);
+    } catch (err) {
+      // Fallback settings if DB is not ready or settings not found
+      res.json({
+        storeName: "Optical Care",
+        primaryColor: "180 80% 25%",
+        secondaryColor: "195 60% 90%",
+        accentColor: "180 40% 90%"
+      });
+    }
   });
 
   app.post(api.settings.update.path, async (req, res) => {
-    if (!req.session?.userId) {
+    if (req.session?.role !== 'master') {
       return res.status(401).json({ message: 'Unauthorized' });
     }
     try {

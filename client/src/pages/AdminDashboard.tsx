@@ -118,7 +118,6 @@ export default function AdminDashboard() {
             <TabsTrigger value="products" className="flex items-center gap-2"><Box className="w-4 h-4"/> Products</TabsTrigger>
             <TabsTrigger value="orders" className="flex items-center gap-2"><ShoppingBag className="w-4 h-4"/> Orders</TabsTrigger>
             <TabsTrigger value="messages" className="flex items-center gap-2"><MessageSquare className="w-4 h-4"/> Messages</TabsTrigger>
-            <TabsTrigger value="settings" className="flex items-center gap-2" onClick={() => setLocation("/custom")}><Settings className="w-4 h-4"/> White Label</TabsTrigger>
           </TabsList>
 
           <TabsContent value="products" className="space-y-6">
