@@ -120,7 +120,7 @@ export default function CustomPage() {
               <CardTitle className="flex items-center gap-2">
                 <Palette className="w-5 h-5" /> Theme Colors (HSL)
               </CardTitle>
-              <CardDescription>Customize the primary, secondary, and accent colors</CardDescription>
+              <CardDescription>Customize the primary, secondary, and accent colors. Use H S% L% format (e.g., 180 80% 25%)</CardDescription>
             </CardHeader>
             <CardContent className="grid md:grid-cols-3 gap-6">
               <div className="space-y-2">
@@ -129,10 +129,14 @@ export default function CustomPage() {
                   <Input 
                     id="primaryColor" 
                     value={formData.primaryColor}
-                    onChange={(e) => setFormData(prev => ({ ...prev, primaryColor: e.target.value }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData(prev => ({ ...prev, primaryColor: val }));
+                      document.documentElement.style.setProperty('--primary', val);
+                    }}
                   />
                   <div 
-                    className="w-10 h-10 rounded border" 
+                    className="w-10 h-10 rounded border shrink-0" 
                     style={{ backgroundColor: `hsl(${formData.primaryColor})` }}
                   />
                 </div>
@@ -143,10 +147,14 @@ export default function CustomPage() {
                   <Input 
                     id="secondaryColor" 
                     value={formData.secondaryColor}
-                    onChange={(e) => setFormData(prev => ({ ...prev, secondaryColor: e.target.value }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData(prev => ({ ...prev, secondaryColor: val }));
+                      document.documentElement.style.setProperty('--secondary', val);
+                    }}
                   />
                   <div 
-                    className="w-10 h-10 rounded border" 
+                    className="w-10 h-10 rounded border shrink-0" 
                     style={{ backgroundColor: `hsl(${formData.secondaryColor})` }}
                   />
                 </div>
@@ -157,10 +165,14 @@ export default function CustomPage() {
                   <Input 
                     id="accentColor" 
                     value={formData.accentColor}
-                    onChange={(e) => setFormData(prev => ({ ...prev, accentColor: e.target.value }))}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData(prev => ({ ...prev, accentColor: val }));
+                      document.documentElement.style.setProperty('--accent', val);
+                    }}
                   />
                   <div 
-                    className="w-10 h-10 rounded border" 
+                    className="w-10 h-10 rounded border shrink-0" 
                     style={{ backgroundColor: `hsl(${formData.accentColor})` }}
                   />
                 </div>

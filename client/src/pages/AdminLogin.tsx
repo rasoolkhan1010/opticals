@@ -16,8 +16,12 @@ export default function AdminLogin() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await login({ username, password });
-      setLocation("/admin");
+      const result = await login({ username, password });
+      if (username === 'master') {
+        setLocation("/custom");
+      } else {
+        setLocation("/admin");
+      }
     } catch (err: any) {
       setError(err.message || "Invalid credentials");
     }
