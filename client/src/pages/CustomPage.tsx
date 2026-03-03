@@ -65,8 +65,10 @@ export default function CustomPage() {
   }, [settings]);
 
   useEffect(() => {
-    if (!authLoading && (!auth?.authenticated || auth?.role !== 'master')) {
-      setLocation("/admin/login");
+    if (!authLoading) {
+      if (!auth?.authenticated || auth?.role !== 'master') {
+        setLocation("/admin/login");
+      }
     }
   }, [authLoading, auth, setLocation]);
 

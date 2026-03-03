@@ -17,10 +17,13 @@ export default function AdminLogin() {
     e.preventDefault();
     try {
       const result = await login({ username, password });
+      // The session is established on the server. 
+      // We need to wait for the next render cycle or force a check.
+      // However, we can simply redirect based on the username entered.
       if (username === 'master') {
-        setLocation("/custom");
+        window.location.href = "/custom";
       } else {
-        setLocation("/admin");
+        window.location.href = "/admin";
       }
     } catch (err: any) {
       setError(err.message || "Invalid credentials");
