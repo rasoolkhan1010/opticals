@@ -6,14 +6,15 @@ import { Label } from "@/components/ui/label";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useCreateOrder } from "@/hooks/use-orders";
 import { useToast } from "@/hooks/use-toast";
-import { Trash2, Minus, Plus, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Trash2, Minus, Plus, ArrowRight, CheckCircle2, ShoppingCart, MessageSquare } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
+import { useSettings } from "@/hooks/use-settings";
 
 const checkoutSchema = z.object({
   name: z.string().min(2, "Name is required"),
+  email: z.string().email("Valid email required"),
   phone: z.string().min(10, "Valid phone number required"),
   address: z.string().min(10, "Complete delivery address required"),
 });
@@ -22,10 +23,11 @@ type CheckoutForm = z.infer<typeof checkoutSchema>;
 
 export default function Cart() {
   const { items, updateQuantity, removeItem, cartTotal, clearCart } = useCart();
-  const { mutateAsync: createOrder, isPending } = useCreateOrder();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [success, setSuccess] = useState(false);
+
+  const { data: settings } = useSettings();
 
   const { register, handleSubmit, formState: { errors } } = useForm<CheckoutForm>({
     resolver: zodResolver(checkoutSchema)
@@ -35,18 +37,37 @@ export default function Cart() {
     if (items.length === 0) return;
 
     try {
-      await createOrder({
-        items,
-        customerDetails: data,
-        total: cartTotal(),
-        status: "pending"
+      // Prepare WhatsApp message
+      let message = `*Order Request from ${data.name}*\n\n`;
+      message += `📦 *Products:*\n`;
+      
+      items.forEach((item) => {
+        message += `• ${item.name}\n`;
+        message += `  Qty: ${item.quantity} × ₹${item.price} = ₹${item.price * item.quantity}\n`;
       });
+
+      message += `\n💰 *Total Amount:* ₹${cartTotal()}\n`;
+      message += `\n👤 *Customer Details:*\n`;
+      message += `Name: ${data.name}\n`;
+      message += `Phone: ${data.phone}\n`;
+      message += `Email: ${data.email}\n`;
+      message += `Address: ${data.address}\n`;
+      message += `\n📍 *Store Name:* ${settings?.storeName || 'Optical Care'}\n`;
+
+      const whatsappNumber = settings?.whatsappNumber || "919876543210";
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+
+      // Open WhatsApp
+      window.open(whatsappUrl, "_blank");
+
+      // Clear cart and show success
       clearCart();
       setSuccess(true);
     } catch (err: any) {
       toast({
         variant: "destructive",
-        title: "Order failed",
+        title: "Error",
         description: err.message || "Failed to process order",
       });
     }
@@ -59,9 +80,9 @@ export default function Cart() {
           <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">
             <CheckCircle2 className="w-12 h-12 text-green-600" />
           </div>
-          <h1 className="text-4xl font-display font-bold mb-4">Order Placed Successfully!</h1>
+          <h1 className="text-4xl font-display font-bold mb-4">Order Request Sent!</h1>
           <p className="text-xl text-muted-foreground mb-8">
-            Thank you for shopping with Optical Care. We'll contact you shortly to confirm your delivery.
+            Your order has been sent to our WhatsApp. We'll confirm the order details and delivery within a few minutes.
           </p>
           <Link href="/shop">
             <Button size="lg" className="h-14 px-8 text-base">
@@ -168,12 +189,18 @@ export default function Cart() {
                 </div>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                  <h4 className="font-semibold text-lg mb-4">Delivery Details</h4>
+                  <h4 className="font-semibold text-lg mb-4">Your Details</h4>
                   
                   <div className="space-y-2">
                     <Label htmlFor="name">Full Name</Label>
                     <Input id="name" {...register("name")} className="bg-background" />
                     {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" {...register("email")} className="bg-background" />
+                    {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
                   </div>
                   
                   <div className="space-y-2">
@@ -191,11 +218,10 @@ export default function Cart() {
                   <Button 
                     type="submit" 
                     size="lg" 
-                    className="w-full h-14 mt-4 text-lg shadow-lg shadow-primary/25 hover:shadow-xl hover:-translate-y-0.5 transition-all"
-                    disabled={isPending}
+                    className="w-full h-14 mt-4 text-lg bg-[#25D366] hover:bg-[#128C7E] text-white shadow-lg shadow-green-500/25 hover:shadow-xl hover:-translate-y-0.5 transition-all"
                   >
-                    {isPending ? "Processing..." : "Place Order (Cash on Delivery)"} 
-                    {!isPending && <ArrowRight className="w-5 h-5 ml-2" />}
+                    <MessageSquare className="w-5 h-5 mr-2" />
+                    Order on WhatsApp
                   </Button>
                 </form>
               </div>

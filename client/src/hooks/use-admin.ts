@@ -1,16 +1,38 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "@shared/routes";
 import { z } from "zod";
+
+// Simple client-side admin authentication
+const ADMIN_KEY = "optical_care_admin";
+const ADMIN_PASSWORD = "admin123"; // Simple password for demo
+const MASTER_PASSWORD = "master123"; // Master password for admin panel
+
+interface AdminSession {
+  authenticated: boolean;
+  role: "admin" | "master" | null;
+}
+
+function getAdminSession(): AdminSession {
+  const stored = localStorage.getItem(ADMIN_KEY);
+  if (!stored) return { authenticated: false, role: null };
+  try {
+    return JSON.parse(stored);
+  } catch {
+    return { authenticated: false, role: null };
+  }
+}
+
+function setAdminSession(session: AdminSession) {
+  localStorage.setItem(ADMIN_KEY, JSON.stringify(session));
+}
+
+function clearAdminSession() {
+  localStorage.removeItem(ADMIN_KEY);
+}
 
 export function useAdminCheck() {
   return useQuery({
-    queryKey: [api.admin.check.path],
-    queryFn: async () => {
-      const res = await fetch(api.admin.check.path, { credentials: "include" });
-      if (!res.ok) return { authenticated: false };
-      const data = await res.json();
-      return api.admin.check.responses[200].parse(data);
-    },
+    queryKey: ["admin-check"],
+    queryFn: () => getAdminSession(),
     retry: false,
   });
 }
@@ -18,18 +40,22 @@ export function useAdminCheck() {
 export function useAdminLogin() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (credentials: z.infer<typeof api.admin.login.input>) => {
-      const res = await fetch(api.admin.login.path, {
-        method: api.admin.login.method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(credentials),
-        credentials: "include",
-      });
-      if (!res.ok) throw new Error("Invalid credentials");
-      return api.admin.login.responses[200].parse(await res.json());
+    mutationFn: async (credentials: { username: string; password: string }) => {
+      // Simple authentication check
+      if (credentials.username === "master" && credentials.password === MASTER_PASSWORD) {
+        const session = { authenticated: true, role: "master" as const };
+        setAdminSession(session);
+        return session;
+      } else if (credentials.username === "admin" && credentials.password === ADMIN_PASSWORD) {
+        const session = { authenticated: true, role: "admin" as const };
+        setAdminSession(session);
+        return session;
+      } else {
+        throw new Error("Invalid credentials");
+      }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [api.admin.check.path] });
+      queryClient.invalidateQueries({ queryKey: ["admin-check"] });
     },
   });
 }
@@ -38,15 +64,11 @@ export function useAdminLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      const res = await fetch(api.admin.logout.path, {
-        method: api.admin.logout.method,
-        credentials: "include",
-      });
-      if (!res.ok) throw new Error("Logout failed");
-      return api.admin.logout.responses[200].parse(await res.json());
+      clearAdminSession();
+      return { success: true };
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [api.admin.check.path] });
+      queryClient.invalidateQueries({ queryKey: ["admin-check"] });
     },
   });
 }

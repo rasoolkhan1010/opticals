@@ -92,11 +92,11 @@ export default function Shop() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
             {filteredProducts.map((product) => (
               <Link key={product.id} href={`/product/${product.id}`} className="group flex flex-col h-full bg-card rounded-3xl border border-border shadow-sm hover:shadow-xl hover:border-primary/30 transition-all duration-300 overflow-hidden">
-                <div className="relative aspect-square bg-white p-6 flex items-center justify-center border-b border-border/50">
+                <div className="relative bg-white p-6 flex items-center justify-center border-b border-border/50" style={{ aspectRatio: '1/1', minHeight: '300px' }}>
                   <img 
                     src={product.image} 
                     alt={product.name}
-                    className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500"
+                    className="max-w-[90%] max-h-[90%] object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500"
                   />
                   {product.stock < 5 && (
                     <div className="absolute top-3 left-3 bg-destructive/10 text-destructive px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider">

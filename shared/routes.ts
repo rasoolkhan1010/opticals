@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { insertProductSchema, products, insertOrderSchema, orders, insertMessageSchema, messages, insertSiteSettingsSchema, siteSettings, type SiteSettings } from "./schema";
+import { insertProductSchema, insertOrderSchema, insertMessageSchema, insertSiteSettingsSchema, type SiteSettings, type Product, type Order, type Message } from "./schema";
 
 export const errorSchemas = {
   validation: z.object({
@@ -23,14 +23,14 @@ export const api = {
       method: "GET" as const,
       path: "/api/products" as const,
       responses: {
-        200: z.array(z.custom<typeof products.$inferSelect>()),
+        200: z.array(z.custom<Product>()),
       }
     },
     get: {
       method: "GET" as const,
       path: "/api/products/:id" as const,
       responses: {
-        200: z.custom<typeof products.$inferSelect>(),
+        200: z.custom<Product>(),
         404: errorSchemas.notFound,
       }
     },
@@ -39,7 +39,7 @@ export const api = {
       path: "/api/products" as const,
       input: insertProductSchema,
       responses: {
-        201: z.custom<typeof products.$inferSelect>(),
+        201: z.custom<Product>(),
         400: errorSchemas.validation,
       }
     },
@@ -48,7 +48,7 @@ export const api = {
       path: "/api/products/:id" as const,
       input: insertProductSchema.partial(),
       responses: {
-        200: z.custom<typeof products.$inferSelect>(),
+        200: z.custom<Product>(),
         400: errorSchemas.validation,
         404: errorSchemas.notFound,
       }
@@ -67,7 +67,7 @@ export const api = {
       method: "GET" as const,
       path: "/api/orders" as const,
       responses: {
-        200: z.array(z.custom<typeof orders.$inferSelect>()),
+        200: z.array(z.custom<Order>()),
       }
     },
     create: {
@@ -75,7 +75,7 @@ export const api = {
       path: "/api/orders" as const,
       input: insertOrderSchema,
       responses: {
-        201: z.custom<typeof orders.$inferSelect>(),
+        201: z.custom<Order>(),
         400: errorSchemas.validation,
       }
     }
@@ -85,7 +85,7 @@ export const api = {
       method: "GET" as const,
       path: "/api/messages" as const,
       responses: {
-        200: z.array(z.custom<typeof messages.$inferSelect>()),
+        200: z.array(z.custom<Message>()),
       }
     },
     create: {
@@ -93,7 +93,7 @@ export const api = {
       path: "/api/messages" as const,
       input: insertMessageSchema,
       responses: {
-        201: z.custom<typeof messages.$inferSelect>(),
+        201: z.custom<Message>(),
         400: errorSchemas.validation,
       }
     }
@@ -107,7 +107,7 @@ export const api = {
         password: z.string()
       }),
       responses: {
-        200: z.object({ success: z.boolean() }),
+        200: z.object({ success: z.boolean(), role: z.union([z.literal('admin'), z.literal('master')]) }),
         401: errorSchemas.unauthorized,
       }
     },
@@ -122,7 +122,10 @@ export const api = {
       method: "GET" as const,
       path: "/api/admin/check" as const,
       responses: {
-        200: z.object({ authenticated: z.boolean() })
+        200: z.object({
+          authenticated: z.boolean(),
+          role: z.union([z.literal('admin'), z.literal('master'), z.null()]),
+        })
       }
     }
   },

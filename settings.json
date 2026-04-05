@@ -1,0 +1,23 @@
+{
+  "storeName": "inferia",
+  "storeDescription": "Premium eyewear at affordable prices. Your most trusted optical store.",
+  "primaryColor": "180 80% 25%",
+  "secondaryColor": "195 60% 90%",
+  "accentColor": "180 40% 90%",
+  "address": "Shop No 14, Main Road",
+  "city": "Malakpet",
+  "state": "Hyderabad",
+  "zipCode": "500036",
+  "phone": "+918919357997",
+  "email": "hello@opticalcare.in",
+  "whatsappNumber": "918919357997",
+  "openingHours": "10:00 AM",
+  "closingHours": "9:00 PM",
+  "closedDays": "Sunday",
+  "footerText": "© 2026 Optical Care. All rights reserved.",
+  "facebookUrl": "",
+  "instagramUrl": "",
+  "twitterUrl": "",
+  "linkedinUrl": "",
+  "youtubeUrl": ""
+}

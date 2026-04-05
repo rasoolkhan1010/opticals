@@ -1,52 +1,92 @@
-import { pgTable, text, serial, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const products = pgTable("products", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  description: text("description").notNull(),
-  price: integer("price").notNull(), 
-  cost: integer("cost").notNull(),
-  image: text("image").notNull(),
-  category: text("category").notNull(),
-  stock: integer("stock").notNull().default(10),
+// Product Schema
+export const productSchema = z.object({
+  id: z.number(),
+  name: z.string().min(1, "Product name is required"),
+  description: z.string().min(1, "Description is required"),
+  price: z.number().min(0, "Price must be positive"),
+  cost: z.number().min(0, "Cost must be positive"),
+  image: z.string().url("Invalid image URL"),
+  category: z.string().min(1, "Category is required"),
+  stock: z.number().min(0, "Stock must be non-negative").default(10),
 });
 
-export const siteSettings = pgTable("site_settings", {
-  id: serial("id").primaryKey(),
-  storeName: text("store_name").notNull().default("Optical Care"),
-  primaryColor: text("primary_color").notNull().default("180 80% 25%"),
-  secondaryColor: text("secondary_color").notNull().default("195 60% 90%"),
-  accentColor: text("accent_color").notNull().default("180 40% 90%"),
-  logo: text("logo"),
-});
+export const insertProductSchema = productSchema.omit({ id: true });
 
-export const orders = pgTable("orders", {
-  id: serial("id").primaryKey(),
-  items: jsonb("items").notNull(), 
-  customerDetails: jsonb("customer_details").notNull(),
-  total: integer("total").notNull(),
-  status: text("status").notNull().default("pending"),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-export const messages = pgTable("messages", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  phone: text("phone").notNull(),
-  email: text("email").notNull(),
-  message: text("message").notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-export const insertProductSchema = createInsertSchema(products).omit({ id: true });
-export const insertSiteSettingsSchema = createInsertSchema(siteSettings).omit({ id: true });
-export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true });
-export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true });
-
-export type Product = typeof products.$inferSelect;
+export type Product = z.infer<typeof productSchema>;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 
-export type SiteSettings = typeof siteSettings.$inferSelect;
+// Site Settings Schema
+export const siteSettingsSchema = z.object({
+  id: z.number(),
+  storeName: z.string().default("Optical Care"),
+  storeDescription: z.string().optional(),
+  primaryColor: z.string().default("180 80% 25%"),
+  secondaryColor: z.string().default("195 60% 90%"),
+  accentColor: z.string().default("180 40% 90%"),
+  logo: z.string().optional(),
+  address: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  zipCode: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().optional(),
+  whatsappNumber: z.string().optional(),
+  openingHours: z.string().optional(),
+  closingHours: z.string().optional(),
+  closedDays: z.string().optional(),
+  footerText: z.string().optional(),
+  facebookUrl: z.string().optional(),
+  instagramUrl: z.string().optional(),
+  twitterUrl: z.string().optional(),
+  linkedinUrl: z.string().optional(),
+  youtubeUrl: z.string().optional(),
+});
+
+export const insertSiteSettingsSchema = siteSettingsSchema.omit({ id: true });
+
+export type SiteSettings = z.infer<typeof siteSettingsSchema>;
 export type InsertSiteSettings = z.infer<typeof insertSiteSettingsSchema>;
+
+// Order Schema
+export const orderItemSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  price: z.number(),
+  quantity: z.number().min(1),
+});
+
+export const orderSchema = z.object({
+  id: z.number(),
+  items: z.array(orderItemSchema),
+  customerDetails: z.object({
+    name: z.string().min(1, "Customer name is required"),
+    email: z.string().email("Invalid email"),
+    phone: z.string().min(1, "Phone is required"),
+    address: z.string().min(1, "Address is required"),
+  }),
+  total: z.number().min(0),
+  status: z.string().default("pending"),
+  createdAt: z.string(),
+});
+
+export const insertOrderSchema = orderSchema.omit({ id: true, createdAt: true });
+
+export type Order = z.infer<typeof orderSchema>;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
+
+// Message Schema
+export const messageSchema = z.object({
+  id: z.number(),
+  name: z.string().min(1, "Name is required"),
+  phone: z.string().min(1, "Phone is required"),
+  email: z.string().email("Invalid email"),
+  message: z.string().min(1, "Message is required"),
+  createdAt: z.string(),
+});
+
+export const insertMessageSchema = messageSchema.omit({ id: true, createdAt: true });
+
+export type Message = z.infer<typeof messageSchema>;
+export type InsertMessage = z.infer<typeof insertMessageSchema>;

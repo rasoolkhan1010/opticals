@@ -4,20 +4,13 @@ import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck, Eye, Sparkles, MapPin } from "lucide-react";
 import { useProducts } from "@/hooks/use-products";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@shared/routes";
+import { useSettings } from "@/hooks/use-settings";
 
 export default function Home() {
   const { data: products, isLoading } = useProducts();
   const featuredProducts = products?.slice(0, 4) || [];
 
-  const { data: settings } = useQuery({
-    queryKey: [api.settings.get.path],
-    queryFn: async () => {
-      const res = await fetch(api.settings.get.path);
-      return res.json();
-    }
-  });
+  const { data: settings } = useSettings();
 
   return (
     <AppLayout>
@@ -28,9 +21,9 @@ export default function Home() {
           <img 
             src="https://images.unsplash.com/photo-1577803645773-f96470509666?w=1920&h=1080&fit=crop" 
             alt="Person wearing stylish glasses" 
-            className="w-full h-full object-cover object-[70%_30%] opacity-40 mix-blend-overlay"
+            className="w-full h-full object-cover object-[70%_30%] opacity-1 mix-blend-overlay"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/0 to-transparent" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative pt-24 pb-32 md:pt-32 md:pb-48">
@@ -42,7 +35,7 @@ export default function Home() {
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-sm mb-6 border border-primary/20">
               <Sparkles className="w-4 h-4" />
-              <span>New Summer Collection 2024</span>
+              <span>New Summer Collection 2026</span>
             </div>
             <h1 className="text-5xl md:text-7xl font-display font-extrabold text-foreground leading-[1.1] mb-6">
               {settings?.storeName ? `Welcome to ${settings.storeName}` : "See the world in"} <br/>

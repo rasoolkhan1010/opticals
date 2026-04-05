@@ -7,8 +7,9 @@ import { MapPin, Phone, Mail, Clock, MessageSquare } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useCreateMessage } from "@/hooks/use-messages";
 import { useToast } from "@/hooks/use-toast";
+import { useSettings } from "@/hooks/use-settings";
+import { useState } from "react";
 
 const messageSchema = z.object({
   name: z.string().min(2, "Name required"),
@@ -20,24 +21,63 @@ const messageSchema = z.object({
 type MessageForm = z.infer<typeof messageSchema>;
 
 export default function Contact() {
-  const { mutateAsync: sendMessage, isPending } = useCreateMessage();
   const { toast } = useToast();
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<MessageForm>({
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { data: settings } = useSettings();
+
+  const { register, handleSubmit, reset, formState: { errors }, watch } = useForm<MessageForm>({
     resolver: zodResolver(messageSchema)
   });
 
+  const formValues = watch();
+
   const onSubmit = async (data: MessageForm) => {
     try {
-      await sendMessage(data);
-      toast({ title: "Message sent!", description: "We will get back to you shortly." });
+      setIsSubmitting(true);
+      
+      // Prepare WhatsApp message
+      let message = `*Contact Request*\n\n`;
+      message += `👤 Name: ${data.name}\n`;
+      message += `📱 Phone: ${data.phone}\n`;
+      message += `📧 Email: ${data.email}\n`;
+      message += `\n💬 Message:\n${data.message}`;
+
+      const whatsappNumber = settings?.whatsappNumber || "919876543210";
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+
+      // Open WhatsApp
+      window.open(whatsappUrl, "_blank");
+
+      toast({ 
+        title: "Message sent!", 
+        description: "We'll respond to you on WhatsApp shortly." 
+      });
       reset();
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Error", description: err.message });
+      toast({ 
+        variant: "destructive", 
+        title: "Error", 
+        description: err.message 
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const openWhatsApp = () => {
-    window.open("https://wa.me/919876543210?text=Hi Optical Care, I have an inquiry.", "_blank");
+  const openWhatsAppQuick = () => {
+    const whatsappNumber = settings?.whatsappNumber || "919876543210";
+    window.open(`https://wa.me/${whatsappNumber}?text=Hi, I have an inquiry.`, "_blank");
+  };
+
+  const formatAddress = () => {
+    const parts = [];
+    if (settings?.address) parts.push(settings.address);
+    if (settings?.city) parts.push(settings.city);
+    if (settings?.state) parts.push(settings.state);
+    if (settings?.zipCode) parts.push(settings.zipCode);
+    return parts.join(", ");
   };
 
   return (
@@ -64,7 +104,7 @@ export default function Contact() {
               </div>
               <h3 className="font-display font-bold text-xl mb-2">Visit Store</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Shop No 14, Main Road<br/>Malakpet, Hyderabad<br/>Telangana 500036
+                {formatAddress() || "Shop No 14, Main Road\nMalakpet, Hyderabad\nTelangana 500036"}
               </p>
             </div>
 
@@ -74,8 +114,9 @@ export default function Contact() {
               </div>
               <h3 className="font-display font-bold text-xl mb-2">Opening Hours</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Monday - Saturday<br/>10:00 AM - 9:00 PM<br/>
-                <span className="text-primary font-semibold mt-2 block">Sunday Closed</span>
+                {settings?.openingHours || "Monday - Saturday"}<br/>
+                {settings?.openingHours ? `${settings.openingHours} - ${settings.closingHours || "9:00 PM"}` : "10:00 AM - 9:00 PM"}<br/>
+                <span className="text-primary font-semibold mt-2 block">{settings?.closedDays ? `${settings.closedDays} Closed` : "Sunday Closed"}</span>
               </p>
             </div>
 
@@ -85,9 +126,10 @@ export default function Contact() {
               </div>
               <h3 className="font-display font-bold text-xl mb-2">Contact</h3>
               <p className="text-muted-foreground leading-relaxed mb-4">
-                +91 98765 43210<br/>hello@opticalcare.in
+                {settings?.phone || "+91 98765 43210"}<br/>
+                {settings?.email || "hello@opticalcare.in"}
               </p>
-              <Button onClick={openWhatsApp} className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white">
+              <Button onClick={openWhatsAppQuick} className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white">
                 <MessageSquare className="w-4 h-4 mr-2" /> Chat on WhatsApp
               </Button>
             </div>
@@ -96,7 +138,8 @@ export default function Contact() {
           {/* Form */}
           <div className="lg:col-span-2">
             <div className="bg-card p-8 md:p-12 rounded-3xl border border-border shadow-lg">
-              <h2 className="font-display font-bold text-3xl mb-8">Send a Message</h2>
+              <h2 className="font-display font-bold text-3xl mb-2">Send a Message</h2>
+              <p className="text-muted-foreground mb-8">Fill in your details and send us a message via WhatsApp</p>
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
@@ -123,13 +166,21 @@ export default function Contact() {
                   {errors.message && <p className="text-sm text-destructive">{errors.message.message}</p>}
                 </div>
 
-                <Button type="submit" size="lg" disabled={isPending} className="w-full md:w-auto h-14 px-10 text-base">
-                  {isPending ? "Sending..." : "Send Message"}
+                <Button 
+                  type="submit" 
+                  size="lg" 
+                  disabled={isSubmitting}
+                  className="w-full md:w-auto h-14 px-10 text-base bg-[#25D366] hover:bg-[#128C7E] text-white"
+                >
+                  <MessageSquare className="w-4 h-4 mr-2" />
+                  {isSubmitting ? "Sending..." : "Send via WhatsApp"}
                 </Button>
               </form>
+              <p className="text-xs text-muted-foreground mt-6">
+                We respond fastest on WhatsApp! Your message will be sent directly to our store's WhatsApp number.
+              </p>
             </div>
           </div>
-
         </div>
       </div>
     </AppLayout>

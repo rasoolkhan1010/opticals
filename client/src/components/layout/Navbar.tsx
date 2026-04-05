@@ -4,21 +4,14 @@ import { ShoppingCart, Menu, Search, X, Glasses } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@shared/routes";
+import { useSettings } from "@/hooks/use-settings";
 
 export function Navbar() {
   const [location] = useLocation();
   const cartCount = useCart((state) => state.cartCount());
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const { data: settings } = useQuery({
-    queryKey: [api.settings.get.path],
-    queryFn: async () => {
-      const res = await fetch(api.settings.get.path);
-      return res.json();
-    }
-  });
+  const { data: settings } = useSettings();
 
   useEffect(() => {
     if (settings) {
@@ -46,9 +39,9 @@ export function Navbar() {
             </div>
             <div>
               <span className="font-display font-bold text-2xl tracking-tight text-foreground block leading-none">
-                {settings?.storeName?.split(' ')[0] || "Optical"}<span className="text-primary">{settings?.storeName?.split(' ').slice(1).join(' ') || "Care"}</span>
+                {settings?.storeName || "Optical Care"}
               </span>
-              <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">Malakpet</span>
+              <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">{settings?.city || "Malakpet"}</span>
             </div>
           </Link>
 
